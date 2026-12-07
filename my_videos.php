@@ -1,0 +1,9 @@
+<?php
+require_login();
+$pageTitle='yt2009 - My Videos';
+require_once __DIR__.'/includes/header.php';
+$pdo=db_connect();$userId=$_SESSION['user_id'];
+$stmt=$pdo->prepare("SELECT id,title,description,thumbnail,views,created_at FROM videos WHERE user_id=? ORDER BY created_at DESC");$stmt->execute([$userId]);$videos=$stmt->fetchAll();
+?>
+<div id="homepage-main-content"><div id="dragdrop" style="overflow:hidden;clear:both;"><div class="feedmodule" id="feedmodule-REC"><div class="feedmodule-header-wrapper"><div class="feedmodule-header"><h2 class="feedmodule-title">My Videos</h2></div></div><div class="feedmodule-body" id="REC-feedmodule-body"><div class="feedmodule-sm-wrapper" id="feed_top_videos-content"><a class="yt-button yt-button-urgent" href="<?=BASE_URL?>upload.php"><span>Upload a video</span></a><?php if(empty($videos)):?><div class="feedmodule-empty" style="margin-top:10px;">You haven't uploaded any videos yet.</div><?php else:?><div class="video-grid"><?php foreach($videos as $v):?><div class="video-list yt2009_f"><a class="vtf" href="<?=BASE_URL?>watch.php?v=<?=(int)$v['id']?>"><img src="<?=h($v['thumbnail']?: 'assets/site-assets/default.png')?>" class="video-thumb yt2009-thumb" height="90" width="120" loading="lazy"/></a><div class="video-data"><h3 class="video-title"><a class="video-link" href="<?=BASE_URL?>watch.php?v=<?=(int)$v['id']?>"><?=h(truncate_title($v['title']))?></a></h3><div class="video-meta"><span class="video-views"><?=number_format($v['views'])?> views</span> <span class="video-time"><?=h($v['created_at'])?></span></div><div style="margin-top:4px;"><a href="<?=BASE_URL?>watch.php?v=<?=(int)$v['id']?>">Watch</a> &nbsp;|&nbsp;<a href="#">Edit</a> &nbsp;|&nbsp;<a href="#">Delete</a></div></div></div><?php endforeach;?></div><?php endif;?></div></div></div></div></div>
+<?php require_once __DIR__.'/includes/footer.php'; ?>
